@@ -1,0 +1,9 @@
+Return strict JSON with the following fields:
+  relevance: integer 1-5
+  depth: integer 1-5
+  clarity: integer 1-5
+  alignment: integer 1-5
+  communication: integer 1-5
+  notes: short constructive feedback
+  evidence: bullet list citing excerpts or themes from the answer
+Base scores on the rubric and reference both the question intent and candidate response.

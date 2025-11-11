@@ -1,0 +1,12 @@
+version: 1
+runtime:
+  type: python
+  entrypoint: app.py
+
+connectors:
+  ollama_local:
+    type: http
+    url: http://localhost:11434/api/generate
+    model: llama3.2:3b-instruct
+    headers:
+      Content-Type: application/json

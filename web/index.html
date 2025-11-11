@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mock Interview Simulator</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 720px; line-height: 1.5; }
+    textarea { width: 100%; min-height: 120px; margin-bottom: 1rem; }
+    #q { margin: 1.5rem 0; font-weight: 600; }
+    pre { background: #111; color: #0f0; padding: 1rem; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <h1>Mock Interview Simulator</h1>
+  <label>Resume (PDF or text)
+    <input type="file" id="resume" accept=".pdf,.txt,.md,.docx" />
+  </label>
+  <label>Job Description</label>
+  <textarea id="jd" placeholder="Paste job description"></textarea>
+  <button id="start">Start Interview</button>
+
+  <div id="q"></div>
+
+  <label>Your Answer</label>
+  <textarea id="a" placeholder="Type your answer"></textarea>
+  <button id="next">Submit Answer</button>
+  <button id="finish">Finish Interview</button>
+
+  <h2>Scores & Feedback</h2>
+  <pre id="f"></pre>
+  <pre id="summary" style="display:none;"></pre>
+
+  <script>
+  const apiBase = "/api";
+  let currentSession = null;
+
+  async function postForm(path, formData) {
+    const response = await fetch(`${apiBase}${path}`, {
+      method: "POST",
+      body: formData
+    });
+    if (!response.ok) {
+      const message = await response.text();
+      throw new Error(message || `Request failed with ${response.status}`);
+    }
+    return response.json();
+  }
+
+  document.getElementById("start").onclick = async () => {
+    try {
+      const formData = new FormData();
+      const resumeFile = document.getElementById("resume").files[0];
+      if (resumeFile) {
+        formData.append("resume", resumeFile);
+      }
+      formData.append("job", document.getElementById("jd").value);
+      const data = await postForm("/start", formData);
+      currentSession = data.session_id;
+      document.getElementById("q").innerText = data.question || "Waiting for interviewer...";
+      document.getElementById("f").innerText = "";
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  document.getElementById("next").onclick = async () => {
+    try {
+      const formData = new FormData();
+      if (!currentSession) {
+        throw new Error("Start an interview first.");
+      }
+      formData.append("session_id", currentSession);
+      formData.append("answer", document.getElementById("a").value);
+      const data = await postForm("/answer", formData);
+      document.getElementById("f").innerText = JSON.stringify(data.score, null, 2);
+      document.getElementById("q").innerText = data.next_question || "Interview complete";
+      document.getElementById("a").value = "";
+      currentSession = data.session_id;
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  document.getElementById("finish").onclick = async () => {
+    try {
+      if (!currentSession) {
+        throw new Error("Start an interview first.");
+      }
+      const formData = new FormData();
+      formData.append("session_id", currentSession);
+      const data = await postForm("/summary", formData);
+      document.getElementById("summary").style.display = "block";
+      document.getElementById("summary").innerText = data.summary;
+      document.getElementById("q").innerText = "Interview complete";
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  </script>
+</body>
+</html>

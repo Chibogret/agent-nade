@@ -1,0 +1,17 @@
+agents:
+  resume_parser:
+    model: ollama_local
+    description: Extract candidate profile from resume
+  jd_analyzer:
+    model: ollama_local
+    description: Summarize job description into core skills and responsibilities
+  interviewer:
+    model: ollama_local
+    memory: true
+    description: Ask contextual interview questions that adapt to the conversation
+  evaluator:
+    model: ollama_local
+    description: Score interview answers according to the rubric and return structured JSON
+  summarizer:
+    model: ollama_local
+    description: Compile the full session history into a final feedback report
